@@ -8,12 +8,15 @@ dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 
 const storefrontUrl = process.env.DB_TEST_WEB_APP_URL?.trim();
 
-if (!storefrontUrl) {
-  throw new Error('DB_TEST_WEB_APP_URL must be set in .env for the OpenCart DB end-to-end test.');
-}
+const baseURL = storefrontUrl
+  ? storefrontUrl.endsWith('/')
+    ? storefrontUrl
+    : `${storefrontUrl}/`
+  : undefined;
 
-const baseURL = storefrontUrl.endsWith('/') ? storefrontUrl : `${storefrontUrl}/`;
-test.use({ baseURL });
+if (baseURL) {
+  test.use({ baseURL });
+}
 
 type CustomerRecord = {
   firstname: string;
@@ -28,6 +31,11 @@ test('Register customer and verify Admin and MySQL records @master @regression @
   homePage,
   adminLoginPage,
 }) => {
+  if (!baseURL) {
+    test.skip(true, 'Set DB_TEST_WEB_APP_URL to run the OpenCart DB end-to-end test.');
+    return;
+  }
+
   const customer = {
     firstName: RandomDataUtil.getFirstName(),
     lastName: RandomDataUtil.getLastName(),
