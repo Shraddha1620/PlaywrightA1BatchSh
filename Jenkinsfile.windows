@@ -1,0 +1,11 @@
+pipeline {
+    agent any
+    stages {
+        stage('Test') {
+            steps {
+                bat 'npm ci'
+                bat 'npx playwright test'
+            }
+        }
+    }
+}
